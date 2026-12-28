@@ -278,10 +278,7 @@ fn write_f64(value: f64, out: &mut String) {
     let decimal_exponent: i32 = exponent_text
         .parse()
         .expect("LowerExp exponent is an integer");
-    let digits = mantissa
-        .chars()
-        .filter(|&ch| ch != '.')
-        .collect::<String>();
+    let digits = mantissa.chars().filter(|&ch| ch != '.').collect::<String>();
     let digits = digits.trim_end_matches('0');
     let digit_count = digits.len() as i32;
 
@@ -514,9 +511,8 @@ impl Parser {
                         return Err(SkyfallError::new("short \\u escape"));
                     }
                     let hex: String = self.text[self.index..self.index + 4].iter().collect();
-                    let scalar_value = parse_u32_hex_swift_style(&hex).ok_or_else(|| {
-                        SkyfallError::new(format!("bad \\u escape {hex}"))
-                    })?;
+                    let scalar_value = parse_u32_hex_swift_style(&hex)
+                        .ok_or_else(|| SkyfallError::new(format!("bad \\u escape {hex}")))?;
                     self.index += 4;
                     let mut scalar = char::from_u32(scalar_value).unwrap_or('\u{FFFD}');
                     if (0xD800..=0xDBFF).contains(&scalar_value)
@@ -529,9 +525,7 @@ impl Parser {
                         let low = parse_u32_hex_swift_style(&low_hex)
                             .filter(|low| (0xDC00..=0xDFFF).contains(low));
                         if let Some(low) = low {
-                            let pair = 0x10000
-                                + ((scalar_value - 0xD800) << 10)
-                                + (low - 0xDC00);
+                            let pair = 0x10000 + ((scalar_value - 0xD800) << 10) + (low - 0xDC00);
                             if let Some(combined) = char::from_u32(pair) {
                                 scalar = combined;
                             }
@@ -541,9 +535,7 @@ impl Parser {
                     out.push(scalar);
                 }
                 other => {
-                    return Err(SkyfallError::new(format!(
-                        "unknown escape '\\{other}'"
-                    )));
+                    return Err(SkyfallError::new(format!("unknown escape '\\{other}'")));
                 }
             }
         }
@@ -576,8 +568,7 @@ impl Parser {
                 "expected a value at offset {start}"
             )));
         }
-        let has_float_marker =
-            token.contains('.') || token.contains('e') || token.contains('E');
+        let has_float_marker = token.contains('.') || token.contains('e') || token.contains('E');
         let integer = if has_float_marker {
             None
         } else {
@@ -698,8 +689,7 @@ mod tests {
     #[test]
     fn escapes_strings_like_swift() {
         let text = "\u{0000}\u{0001}\u{0007}\u{0008}\t\n\u{000b}\u{000c}\r\u{001f}\"\\/é中😀";
-        let expected =
-            "\"\\u0000\\u0001\\u0007\\b\\t\\n\\u000B\\f\\r\\u001F\\\"\\\\/é中😀\"";
+        let expected = "\"\\u0000\\u0001\\u0007\\b\\t\\n\\u000B\\f\\r\\u001F\\\"\\\\/é中😀\"";
         assert_eq!(
             stringify(&JsonValue::String(text.to_string()), false),
             expected
