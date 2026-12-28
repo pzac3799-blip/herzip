@@ -2,7 +2,7 @@
   <img src="docs/images/app-icon.png" alt="Skyfall app icon" width="112">
 </p>
 
-<h1 align="center">zepifol</h1>
+<h1 align="center">helloworld</h1>
 
 <p align="center">
   <strong>A local-first computer-use agent for macOS.</strong><br>
