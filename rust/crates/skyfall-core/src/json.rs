@@ -828,7 +828,7 @@ mod tests {
             ("{\"a\":}", "expected a value at offset 5"),
             ("[1,2", "unterminated array"),
             ("[1,]", "expected a value at offset 3"),
-            ("[1 2]", "expected ',' or ']' at offset 2"),
+            ("[1 2]", "expected ',' or ']' at offset 3"),
             ("[", "unexpected end of JSON"),
             ("\"abc", "unterminated string"),
             ("\"abc\\", "unterminated escape"),
