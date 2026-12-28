@@ -33,15 +33,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.85.0
-          components: rustfmt, clippy
-
-      - name: Format Rust workspace
-        working-directory: rust
-        run: cargo fmt --all
-
       - name: Swift toolchain
         run: swiftc --version
 
@@ -62,17 +53,17 @@ jobs:
           path: ${{ runner.temp }}/json_swift_expected.json
           if-no-files-found: error
 
-      - name: Sync Swift-generated fixture and formatting into repository
+      - name: Sync Swift-generated fixture into repository
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           fixture="rust/testdata/parity/json_swift_expected.json"
           cp "$RUNNER_TEMP/json_swift_expected.json" "$fixture"
-          git add rust
+          git add "$fixture"
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Update Swift-generated JSON parity fixture and formatting"
+            git commit -m "Update Swift-generated JSON parity fixtures"
             git push origin HEAD:main
           fi
 
