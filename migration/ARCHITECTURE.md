@@ -61,36 +61,51 @@ The target is a pure Rust application with narrow, explicit bindings to Windows 
 
 ## Rust workspace layout
 
-The workspace is created under `rust/` in the implementation phase. Planned crates:
+The workspace exists under `rust/`. T0.1 created only the real crate `skyfall-core`; no placeholder crates were added. The other crates shown below are planned for later workstreams.
 
 ```text
 rust/
-  Cargo.toml
+  Cargo.toml               # workspace, resolver 2, edition 2021, rust-version 1.85
   Cargo.lock
-  rust-toolchain.toml
+  rust-toolchain.toml      # pinned Rust 1.85.0, rustfmt + clippy
+  rustfmt.toml
   crates/
-    skyfall-core/          # pure domain types, parser, rules, safety, planning, prompts
-    skyfall-model/         # Model trait, prompt/decoder contract, model-facing state
-    skyfall-inference/     # concrete Windows-compatible model backends
-    skyfall-voice/         # audio DSP, segmentation, ASR/VAD/TTS interfaces and engines
-    skyfall-platform/      # Windows OS adapters and FFI boundaries
-    skyfall-session/       # event stream, snapshot, request/live loop, agent runtime
-    skyfall-onboarding/    # locks, download/install, permissions, update lifecycle
-    skyfall-app/           # native Windows tray application and UI
-    skyfall-cli/           # CLI and benchmark commands
-    skyfall-taskbench/     # simulated applications and whole-task grading
-    skyfall-fixture-app/   # real Windows UI fixture for gated live tests
-    skyfall-l10n/          # message catalogues and Windows language negotiation
-  resources/
-    keymap.json
-    locales/
-    models.lock
-    icons/
+    skyfall-core/          # implemented (T0.1): error + ordered JSON
+      Cargo.toml           # zero dependencies; unsafe_code = "forbid"
+      src/lib.rs
+      src/error.rs
+      src/json.rs
+      tests/swift_json_fixtures.rs
+    skyfall-model/         # planned: Model trait, prompt/decoder contract, model-facing state
+    skyfall-inference/     # planned: concrete Windows-compatible model backends
+    skyfall-voice/         # planned: audio DSP, segmentation, ASR/VAD/TTS interfaces and engines
+    skyfall-platform/      # planned: Windows OS adapters and FFI boundaries
+    skyfall-session/       # planned: event stream, snapshot, request/live loop, agent runtime
+    skyfall-onboarding/    # planned: locks, download/install, permissions, update lifecycle
+    skyfall-app/           # planned: native Windows tray application and UI
+    skyfall-cli/           # planned: CLI and benchmark commands
+    skyfall-taskbench/     # planned: simulated applications and whole-task grading
+    skyfall-fixture-app/   # planned: real Windows UI fixture for gated live tests
+    skyfall-l10n/          # planned: message catalogues and Windows language negotiation
   testdata/
-    fixtures/
     parity/
-  xtask/                   # optional build/package orchestration, no runtime dependency
+      json_cases.json      # shared serialization/parse case manifest
+      json_swift_expected.json  # generated from the Swift reference in CI
+  tools/
+    swift/
+      JsonParityFixtures.swift  # compiles with swift/.../JSON.swift to generate fixtures
 ```
+
+### Implemented `skyfall-core` JSON module (T0.1)
+
+- `JsonValue` mirrors the Swift enum with `String`, `Int(i64)`, `Number(f64)`, `Bool`, `Null`, `Array(Vec<JsonValue>)`, and `Object(Vec<(String, JsonValue)>)`. Objects use ordered member vectors, not hash maps, so insertion order and duplicate keys are preserved. Equality is order-sensitive for objects and distinguishes `Int` from `Number`, matching the Swift `==` implementation.
+- Accessors are idiomatic Rust equivalents of the Swift properties: `as_str`, `as_bool`, `as_f64`, `as_i64`, `get` (first matching key), `get_index`, `as_array`, `as_object`.
+- `stringify(value, sorted_keys)` and `pretty_string(value, sorted_keys)` write compact or two-space pretty JSON. Sorted output uses a stable sort; string escaping uses short escapes for `\b`, `\f`, `\n`, `\r`, `\t` and uppercase `\u00XX` for remaining controls; non-ASCII is emitted as UTF-8.
+- Non-finite doubles serialize as `null`. Finite doubles are formatted with Swift's `Double.description` rules: Rust's shortest round-trip digits followed by Swift's `_Float64ToASCII` layout thresholds (forced exponential outside the integer range, `e+NN` exponent format, `.0` for integral values, `p < -4` exponential cutoff).
+- `parse` mirrors the Swift parser's permissive and quirky behavior: Unicode whitespace via `char::is_whitespace`, number scanning via `char::is_numeric` plus `. e E - +`, leading `+`, leading zeros, `1.` and `.5`, Swift-compatible `Int` and `Double` acceptance, `\u` surrogate-pair handling with U+FFFD replacement for lone surrogates, `UInt32(hex, radix: 16)` sign/negative-zero behavior, duplicate keys, and exact error messages including the Swift literal `expected ',' or '}}' at offset N` wording.
+- Errors use `SkyfallError`, whose `Display` output is exactly the message, mirroring `Placeholder.swift`.
+- Parity verification is driven by `rust/testdata/parity/json_cases.json` and a Swift generator compiled from the unmodified `swift/Sources/SkyfallCore/JSON.swift` in CI. The fixture covers 56 serialization values (compact/pretty, sorted/unsorted, round trips) and 80 parsing/error inputs. `rust/testdata/parity/json_swift_expected.json` is the committed Swift-generated fixture; tests use `SKYFALL_SWIFT_JSON_FIXTURES` when CI supplies a freshly generated file.
+- Known edge differences from Swift are limited to multi-scalar grapheme indexing and canonical-equivalence key ordering (see `DECISIONS.md` D-028 to D-032).
 
 ### Crate dependency direction
 
@@ -581,19 +596,23 @@ These differences are architectural, not temporary bugs:
 
 ## Build, test and packaging architecture
 
-- Rust toolchain: stable MSVC toolchain, pinned in `rust-toolchain.toml`; Windows SDK installed on the build host.
+- Rust toolchain: Rust 1.85.0 pinned in `rust/rust-toolchain.toml` with `rustfmt` and `clippy`; Windows MSVC target and Windows SDK are used for Windows builds.
 - Build targets: `x86_64-pc-windows-msvc` first.
+- Current CI workflow: `.github/workflows/rust-windows.yml`:
+  - `swift-json-fixtures` runs on `ubuntu-latest` (preinstalled Swift 6.4.3), compiles `swift/Sources/SkyfallCore/JSON.swift` with the parity generator, uploads the generated fixture and syncs it into `rust/testdata/parity/json_swift_expected.json` on `main`.
+  - `workspace` runs on a `windows-latest` + `ubuntu-latest` matrix, downloads the Swift-generated fixture and executes `cargo fmt --all -- --check`, `cargo check --workspace --all-targets`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (with `SKYFALL_SWIFT_JSON_FIXTURES`) and `cargo build --release --workspace` from `rust/`.
 - Required CI gates:
-  - `cargo fmt --check`
+  - `cargo fmt --all -- --check`
+  - `cargo check --workspace --all-targets`
   - `cargo clippy --workspace --all-targets -- -D warnings`
   - `cargo test --workspace`
-  - `cargo build --release`
+  - `cargo build --release --workspace`
 - Optional/gated jobs:
   - real-model inference tests (`SKYFALL_REAL_MODEL=1`),
   - Windows live UI/input tests (`SKYFALL_LIVE_TESTS=1`) on a real Windows desktop,
   - MSI packaging/signing job.
 - Packaging outputs: per-user MSI (WiX) and portable ZIP with `Skyfall.exe`, `skyfall-cli.exe`, runtime DLLs and resources. Authenticode signing and update verification are required for production updates; unsigned developer builds must be clearly marked and cannot claim signed-update parity.
-- CI executes on `windows-latest`; hardware/desktop-dependent checks require a self-hosted or interactive Windows runner.
+- CI executes on `windows-latest` (primary) and `ubuntu-latest` (cross-platform core sanity); hardware/desktop-dependent checks require a self-hosted or interactive Windows runner.
 
 ## Open technical spikes
 

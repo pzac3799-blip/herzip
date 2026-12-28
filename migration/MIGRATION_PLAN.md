@@ -4,9 +4,9 @@
 
 This plan defines how the existing macOS Swift application in `swift/` will be migrated into a fully native Windows Rust application under `rust/`.
 
-The original Swift source remains intact and serves as the behavioural reference. The finished Windows product must not contain Swift, SwiftUI, AppKit, Objective-C, Apple framework bindings, Apple runtime dylibs, macOS-only model assets, or any runtime requirement for a Mac.
+> **Implementation status (T0.1 — complete):** The Rust workspace, the `skyfall-core` ordered JSON port, the Swift-generated parity fixtures and the Windows/Ubuntu CI gates are implemented and passing. The plan phases below remain the governing roadmap. Phase 0's inference gate (T0.2 / O-001) is still open, so model-dependent work has not started. Exact evidence and outstanding issues are recorded in `MIGRATION_STATUS.md`.
 
-This phase produces planning and architecture documentation only. No Rust implementation, workspace, Cargo manifest, or Windows build artifact exists yet.
+The original Swift source remains intact and serves as the behavioural reference. The finished Windows product must not contain Swift, SwiftUI, AppKit, Objective-C, Apple framework bindings, Apple runtime dylibs, macOS-only model assets, or any runtime requirement for a Mac.
 
 ## 2. Scope and constraints
 
@@ -490,20 +490,27 @@ After every major component or work session:
 
 If work must stop before completion, stop starting new tasks, preserve the build, and document the exact stopping point and next command in `NEXT_SESSION.md`.
 
-## 12. First concrete implementation task
+## 12. First concrete implementation task — T0.1 (completed)
 
 **Task T0.1 — Bootstrap the Windows Rust workspace, CI, and the ordered-JSON contract slice.**
 
-Deliverables:
+Deliverables (all completed):
 
-- Create `rust/Cargo.toml` workspace and `rust/rust-toolchain.toml`.
-- Create `rust/crates/skyfall-core` and implement the ordered JSON module ported from `swift/Sources/SkyfallCore/JSON.swift` with real parity tests.
-- Add a Windows CI workflow at `.github/workflows/rust-windows.yml` that runs:
-  - `cargo fmt --all -- --check`
-  - `cargo clippy --workspace --all-targets -- -D warnings`
-  - `cargo test --workspace`
-  - `cargo build --release`
-- Prove the Windows MSVC build and test pipeline with passing tests.
-- Then execute the Phase 0 inference spike before starting model-dependent modules.
+- `rust/Cargo.toml` workspace with `resolver = "2"`, edition 2021, `rust-version = "1.85"`, plus `rust/rust-toolchain.toml` pinning Rust 1.85.0 with `rustfmt` and `clippy`.
+- `rust/crates/skyfall-core` containing `error.rs` (`SkyfallError`), `json.rs` (ordered `JsonValue`, parser, compact/pretty serializers and serializer/parser unit tests) and `tests/swift_json_fixtures.rs` for byte-parity against Swift-generated fixtures.
+- `.github/workflows/rust-windows.yml`:
+  - a `swift-json-fixtures` job on `ubuntu-latest` (preinstalled Swift 6.4.3) compiling the original `swift/Sources/SkyfallCore/JSON.swift` with `rust/tools/swift/JsonParityFixtures.swift` and publishing the generated fixture;
+  - a `workspace` matrix on `windows-latest` and `ubuntu-latest` running `cargo fmt --all -- --check`, `cargo check --workspace --all-targets`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` against the Swift-generated fixture, and `cargo build --release --workspace`.
+- Parity fixtures under `rust/testdata/parity/`: `json_cases.json` (56 serialization values, 80 parsing/error inputs) and the Swift-generated `json_swift_expected.json` committed after generation.
 
-Do not begin this task in Phase 2. No Rust files exist yet.
+Verification record:
+
+- On commit `5e77626`, GitHub Actions passed `swift-json-fixtures`, `workspace (windows-latest)` and `workspace (ubuntu-latest)`.
+- `skyfall-core` has zero third-party dependencies and forbids `unsafe` code.
+- All 10 unit tests and 3 Swift-fixture integration tests pass on both Windows and Ubuntu runners.
+- The legacy macOS Swift `CI` workflow (`xcode-27` runner) is unrelated to this task and remains queued; no Swift file was modified.
+
+Remaining Phase 0 gate:
+
+- **T0.2 — Execute the inference feasibility spike (O-001)** before porting model-dependent logic. See `DECISIONS.md` D-014 and `NEXT_SESSION.md`.
+- Known parity limits of the JSON port are recorded in `DECISIONS.md` (D-028 to D-032) and `MIGRATION_STATUS.md`; no placeholder or simplified JSON path remains.
