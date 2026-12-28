@@ -1,0 +1,614 @@
+{
+  "schema": 1,
+  "source": "swift/Sources/SkyfallCore/JSON.swift",
+  "serialize": [
+    {
+      "name": "null",
+      "value": {"t": "null"}
+    },
+    {
+      "name": "bool_true",
+      "value": {"t": "bool", "v": true}
+    },
+    {
+      "name": "bool_false",
+      "value": {"t": "bool", "v": false}
+    },
+    {
+      "name": "empty_string",
+      "value": {"t": "string", "v": ""}
+    },
+    {
+      "name": "simple_string",
+      "value": {"t": "string", "v": "hello"}
+    },
+    {
+      "name": "escapes_and_controls",
+      "value": {"t": "string", "v": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f"}
+    },
+    {
+      "name": "quote_backslash_slash",
+      "value": {"t": "string", "v": "\"\\/"}
+    },
+    {
+      "name": "unicode_text",
+      "value": {"t": "string", "v": "Zażółć gęślą jaźń — 日本語 — 한국어 — العربية — 😀 — café"}
+    },
+    {
+      "name": "del_and_separators",
+      "value": {"t": "string", "v": "\u007f\u0080\u009f\u2028\u2029"}
+    },
+    {
+      "name": "int_zero",
+      "value": {"t": "int", "v": "0"}
+    },
+    {
+      "name": "int_positive",
+      "value": {"t": "int", "v": "42"}
+    },
+    {
+      "name": "int_negative",
+      "value": {"t": "int", "v": "-42"}
+    },
+    {
+      "name": "int_max",
+      "value": {"t": "int", "v": "9223372036854775807"}
+    },
+    {
+      "name": "int_min",
+      "value": {"t": "int", "v": "-9223372036854775808"}
+    },
+    {
+      "name": "number_zero",
+      "value": {"t": "number", "v": "0.0"}
+    },
+    {
+      "name": "number_negative_zero",
+      "value": {"t": "number", "bits": "8000000000000000"}
+    },
+    {
+      "name": "number_one",
+      "value": {"t": "number", "v": "1.0"}
+    },
+    {
+      "name": "number_negative_one",
+      "value": {"t": "number", "v": "-1.0"}
+    },
+    {
+      "name": "number_half",
+      "value": {"t": "number", "v": "0.5"}
+    },
+    {
+      "name": "number_one_point_five",
+      "value": {"t": "number", "v": "1.5"}
+    },
+    {
+      "name": "number_tenth",
+      "value": {"t": "number", "v": "0.1"}
+    },
+    {
+      "name": "number_tricky_sum",
+      "value": {"t": "number", "v": "0.30000000000000004"}
+    },
+    {
+      "name": "number_thirds",
+      "value": {"t": "number", "v": "0.3333333333333333"}
+    },
+    {
+      "name": "number_hundred",
+      "value": {"t": "number", "v": "100.0"}
+    },
+    {
+      "name": "number_123_456",
+      "value": {"t": "number", "v": "123.456"}
+    },
+    {
+      "name": "number_1e_minus4",
+      "value": {"t": "number", "v": "1e-4"}
+    },
+    {
+      "name": "number_1e_minus5",
+      "value": {"t": "number", "v": "1e-5"}
+    },
+    {
+      "name": "number_1e_minus7",
+      "value": {"t": "number", "v": "1e-7"}
+    },
+    {
+      "name": "number_1e_minus300",
+      "value": {"t": "number", "v": "1e-300"}
+    },
+    {
+      "name": "number_min_subnormal",
+      "value": {"t": "number", "bits": "0000000000000001"}
+    },
+    {
+      "name": "number_max_subnormal",
+      "value": {"t": "number", "bits": "000fffffffffffff"}
+    },
+    {
+      "name": "number_min_normal",
+      "value": {"t": "number", "bits": "0010000000000000"}
+    },
+    {
+      "name": "number_max",
+      "value": {"t": "number", "bits": "7fefffffffffffff"}
+    },
+    {
+      "name": "number_positive_infinity",
+      "value": {"t": "number", "bits": "7ff0000000000000"}
+    },
+    {
+      "name": "number_negative_infinity",
+      "value": {"t": "number", "bits": "fff0000000000000"}
+    },
+    {
+      "name": "number_nan",
+      "value": {"t": "number", "bits": "7ff8000000000000"}
+    },
+    {
+      "name": "number_2pow52",
+      "value": {"t": "number", "v": "4503599627370496.0"}
+    },
+    {
+      "name": "number_2pow53",
+      "value": {"t": "number", "v": "9007199254740992.0"}
+    },
+    {
+      "name": "number_2pow53_plus2",
+      "value": {"t": "number", "v": "9007199254740994.0"}
+    },
+    {
+      "name": "number_2pow54",
+      "value": {"t": "number", "v": "18014398509481984.0"}
+    },
+    {
+      "name": "number_1e15",
+      "value": {"t": "number", "v": "1e15"}
+    },
+    {
+      "name": "number_1e16",
+      "value": {"t": "number", "v": "1e16"}
+    },
+    {
+      "name": "number_1e17",
+      "value": {"t": "number", "v": "1e17"}
+    },
+    {
+      "name": "number_1e21",
+      "value": {"t": "number", "v": "1e21"}
+    },
+    {
+      "name": "number_pi_like",
+      "value": {"t": "number", "v": "3.141592653589793"}
+    },
+    {
+      "name": "number_large_integer",
+      "value": {"t": "number", "v": "12345678901234567890.0"}
+    },
+    {
+      "name": "empty_array",
+      "value": {"t": "array", "v": []}
+    },
+    {
+      "name": "mixed_array",
+      "value": {"t": "array", "v": [
+        {"t": "int", "v": "1"},
+        {"t": "string", "v": "two"},
+        {"t": "bool", "v": true},
+        {"t": "null"}
+      ]}
+    },
+    {
+      "name": "nested_array",
+      "value": {"t": "array", "v": [
+        {"t": "array", "v": []},
+        {"t": "object", "v": []},
+        {"t": "array", "v": [
+          {"t": "array", "v": [
+            {"t": "int", "v": "1"}
+          ]}
+        ]},
+        {"t": "object", "v": [
+          ["a", {"t": "array", "v": [
+            {"t": "int", "v": "1"},
+            {"t": "int", "v": "2"}
+          ]}]
+        ]}
+      ]}
+    },
+    {
+      "name": "empty_object",
+      "value": {"t": "object", "v": []}
+    },
+    {
+      "name": "ordered_object",
+      "value": {"t": "object", "v": [
+        ["z", {"t": "int", "v": "1"}],
+        ["a", {"t": "int", "v": "2"}],
+        ["m", {"t": "int", "v": "3"}]
+      ]}
+    },
+    {
+      "name": "nested_object",
+      "value": {"t": "object", "v": [
+        ["z", {"t": "array", "v": [
+          {"t": "int", "v": "1"},
+          {"t": "object", "v": [
+            ["b", {"t": "bool", "v": false}],
+            ["a", {"t": "null"}]
+          ]}
+        ]}],
+        ["a", {"t": "object", "v": [
+          ["y", {"t": "string", "v": "two"}],
+          ["x", {"t": "array", "v": []}]
+        ]}]
+      ]}
+    },
+    {
+      "name": "duplicate_keys",
+      "value": {"t": "object", "v": [
+        ["b", {"t": "int", "v": "1"}],
+        ["a", {"t": "int", "v": "2"}],
+        ["b", {"t": "int", "v": "3"}]
+      ]}
+    },
+    {
+      "name": "escaped_keys",
+      "value": {"t": "object", "v": [
+        ["quote\"key", {"t": "int", "v": "1"}],
+        ["line\nbreak", {"t": "int", "v": "2"}],
+        ["\u0001control", {"t": "int", "v": "3"}],
+        ["normal", {"t": "int", "v": "4"}]
+      ]}
+    },
+    {
+      "name": "unicode_keys",
+      "value": {"t": "object", "v": [
+        ["é", {"t": "int", "v": "1"}],
+        ["e", {"t": "int", "v": "2"}],
+        ["Z", {"t": "int", "v": "3"}],
+        ["a", {"t": "int", "v": "4"}],
+        ["0", {"t": "int", "v": "5"}]
+      ]}
+    },
+    {
+      "name": "ground_message",
+      "value": {"t": "object", "v": [
+        ["content", {"t": "array", "v": [
+          {"t": "object", "v": [
+            ["path", {"t": "string", "v": "/abs/screen.png"}],
+            ["type", {"t": "string", "v": "image"}]
+          ]},
+          {"t": "object", "v": [
+            ["text", {"t": "string", "v": "Point to the blue Search button."}],
+            ["type", {"t": "string", "v": "text"}]
+          ]}
+        ]}],
+        ["role", {"t": "string", "v": "user"}]
+      ]}
+    }
+  ],
+  "parse": [
+    {
+      "name": "top_null",
+      "input": "null"
+    },
+    {
+      "name": "top_true",
+      "input": "true"
+    },
+    {
+      "name": "top_false",
+      "input": "false"
+    },
+    {
+      "name": "int_zero",
+      "input": "0"
+    },
+    {
+      "name": "int_negative_zero",
+      "input": "-0"
+    },
+    {
+      "name": "int_plus",
+      "input": "+5"
+    },
+    {
+      "name": "int_leading_zeros",
+      "input": "007"
+    },
+    {
+      "name": "int_max",
+      "input": "9223372036854775807"
+    },
+    {
+      "name": "int_min",
+      "input": "-9223372036854775808"
+    },
+    {
+      "name": "int_overflow_becomes_number",
+      "input": "9223372036854775808"
+    },
+    {
+      "name": "number_one_point_zero",
+      "input": "1.0"
+    },
+    {
+      "name": "number_exponent",
+      "input": "1e2"
+    },
+    {
+      "name": "number_exponent_upper",
+      "input": "1E+2"
+    },
+    {
+      "name": "number_small_exponent",
+      "input": "1e-2"
+    },
+    {
+      "name": "number_dot_no_fraction",
+      "input": "1."
+    },
+    {
+      "name": "number_dot_no_integer",
+      "input": ".5"
+    },
+    {
+      "name": "number_plus_dot",
+      "input": "+.5"
+    },
+    {
+      "name": "number_negative",
+      "input": "-1.5"
+    },
+    {
+      "name": "number_negative_zero_float",
+      "input": "-0.0"
+    },
+    {
+      "name": "number_overflow_infinity",
+      "input": "1e999"
+    },
+    {
+      "name": "number_negative_infinity",
+      "input": "-1e999"
+    },
+    {
+      "name": "number_underflow_zero",
+      "input": "1e-999"
+    },
+    {
+      "name": "number_negative_underflow",
+      "input": "-1e-999"
+    },
+    {
+      "name": "whitespace_json_only",
+      "input": " \t\r\n{ \"a\" : [ 1 , 2 ] } \n"
+    },
+    {
+      "name": "whitespace_unicode",
+      "input": "\u00a0[\u2003 1 ,\u3000 2 ]\u00a0"
+    },
+    {
+      "name": "object_nested",
+      "input": "{\"a\":1,\"b\":[true,null,{\"c\":\"d\"}]}"
+    },
+    {
+      "name": "object_duplicates",
+      "input": "{\"b\":1,\"a\":2,\"b\":3}"
+    },
+    {
+      "name": "object_empty",
+      "input": "{}"
+    },
+    {
+      "name": "object_empty_spaces",
+      "input": "{   }"
+    },
+    {
+      "name": "array_empty",
+      "input": "[]"
+    },
+    {
+      "name": "array_empty_spaces",
+      "input": "[ \n ]"
+    },
+    {
+      "name": "array_nested",
+      "input": "[[[]]]"
+    },
+    {
+      "name": "string_basic_escapes",
+      "input": "\"\\b\\f\\n\\r\\t\""
+    },
+    {
+      "name": "string_escaped_slash",
+      "input": "\"\\/\""
+    },
+    {
+      "name": "string_escaped_backslash",
+      "input": "\"\\\\\""
+    },
+    {
+      "name": "string_escaped_quote",
+      "input": "\"\\\"\""
+    },
+    {
+      "name": "string_unicode_escapes",
+      "input": "\"\\u0041\\u00e9\\u4e2d\""
+    },
+    {
+      "name": "string_surrogate_pair",
+      "input": "\"\\uD83D\\uDE00\""
+    },
+    {
+      "name": "string_lone_high_surrogate",
+      "input": "\"\\uD800\""
+    },
+    {
+      "name": "string_lone_low_surrogate",
+      "input": "\"\\uDC00\""
+    },
+    {
+      "name": "string_high_surrogate_then_a",
+      "input": "\"\\uD800\\u0041\""
+    },
+    {
+      "name": "string_unicode_plus_hex",
+      "input": "\"\\u+041\""
+    },
+    {
+      "name": "string_unicode_negative_zero",
+      "input": "\"\\u-000\""
+    },
+    {
+      "name": "string_raw_unicode",
+      "input": "\"café 😀\""
+    },
+    {
+      "name": "string_unescaped_control",
+      "input": "\"a\u0001b\""
+    },
+    {
+      "name": "empty_input",
+      "input": ""
+    },
+    {
+      "name": "whitespace_only",
+      "input": "   "
+    },
+    {
+      "name": "literal_true_truncated",
+      "input": "tru"
+    },
+    {
+      "name": "literal_true_trailing",
+      "input": "truex"
+    },
+    {
+      "name": "literal_null_bad_second_char",
+      "input": "nil"
+    },
+    {
+      "name": "literal_false_trailing",
+      "input": "falsey"
+    },
+    {
+      "name": "bad_value_start",
+      "input": "x"
+    },
+    {
+      "name": "object_open_only",
+      "input": "{"
+    },
+    {
+      "name": "object_missing_colon",
+      "input": "{\"a\" 1}"
+    },
+    {
+      "name": "object_unterminated_after_value",
+      "input": "{\"a\":1"
+    },
+    {
+      "name": "object_trailing_comma",
+      "input": "{\"a\":1,}"
+    },
+    {
+      "name": "object_expected_comma_or_brace",
+      "input": "{\"a\":1 x"
+    },
+    {
+      "name": "object_wrong_closer",
+      "input": "{\"a\":1]}"
+    },
+    {
+      "name": "object_unquoted_key",
+      "input": "{a:1}"
+    },
+    {
+      "name": "object_missing_value",
+      "input": "{\"a\":}"
+    },
+    {
+      "name": "array_unterminated",
+      "input": "[1,2"
+    },
+    {
+      "name": "array_trailing_comma",
+      "input": "[1,]"
+    },
+    {
+      "name": "array_missing_comma",
+      "input": "[1 2]"
+    },
+    {
+      "name": "array_open_only",
+      "input": "["
+    },
+    {
+      "name": "string_unterminated",
+      "input": "\"abc"
+    },
+    {
+      "name": "string_unterminated_escape",
+      "input": "\"abc\\"
+    },
+    {
+      "name": "string_unknown_escape",
+      "input": "\"\\x\""
+    },
+    {
+      "name": "string_short_u_escape",
+      "input": "\"\\u12\""
+    },
+    {
+      "name": "string_bad_u_escape",
+      "input": "\"\\u12G4\""
+    },
+    {
+      "name": "bad_number_sign_in_middle",
+      "input": "1-2"
+    },
+    {
+      "name": "bad_number_missing_exponent",
+      "input": "1e"
+    },
+    {
+      "name": "bad_number_missing_exponent_digits",
+      "input": "1e+"
+    },
+    {
+      "name": "bad_number_double_sign",
+      "input": "--1"
+    },
+    {
+      "name": "bad_number_two_dots",
+      "input": "1.2.3"
+    },
+    {
+      "name": "bad_number_bare_e",
+      "input": "e"
+    },
+    {
+      "name": "bad_number_bare_dot",
+      "input": "."
+    },
+    {
+      "name": "bad_number_bare_plus",
+      "input": "+"
+    },
+    {
+      "name": "bad_number_bare_minus",
+      "input": "-"
+    },
+    {
+      "name": "trailing_value",
+      "input": "1 2"
+    },
+    {
+      "name": "unicode_number_digit",
+      "input": "١"
+    }
+  ]
+}

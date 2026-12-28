@@ -1,0 +1,109 @@
+name: Rust Windows CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rust/**'
+      - 'migration/**'
+      - 'swift/Sources/SkyfallCore/JSON.swift'
+      - 'swift/Sources/SkyfallCore/Placeholder.swift'
+      - '.github/workflows/rust-windows.yml'
+  pull_request:
+    paths:
+      - 'rust/**'
+      - 'migration/**'
+      - 'swift/Sources/SkyfallCore/JSON.swift'
+      - 'swift/Sources/SkyfallCore/Placeholder.swift'
+      - '.github/workflows/rust-windows.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: rust-windows-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  swift-json-fixtures:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift toolchain
+        run: swiftc --version
+
+      - name: Generate Swift JSON parity fixtures
+        run: |
+          set -euo pipefail
+          swiftc -O -o "$RUNNER_TEMP/json_swift_fixtures" \
+            swift/Sources/SkyfallCore/JSON.swift \
+            swift/Sources/SkyfallCore/Placeholder.swift \
+            rust/tools/swift/JsonParityFixtures.swift
+          "$RUNNER_TEMP/json_swift_fixtures" \
+            rust/testdata/parity/json_cases.json \
+            "$RUNNER_TEMP/json_swift_expected.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: json-swift-expected
+          path: ${{ runner.temp }}/json_swift_expected.json
+          if-no-files-found: error
+
+      - name: Sync Swift-generated fixture into repository
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          fixture="rust/testdata/parity/json_swift_expected.json"
+          cp "$RUNNER_TEMP/json_swift_expected.json" "$fixture"
+          if [ -n "$(git status --porcelain -- "$fixture")" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$fixture"
+            git commit -m "Update Swift-generated JSON parity fixtures"
+            git push origin HEAD:main
+          fi
+
+  windows:
+    needs: swift-json-fixtures
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+          components: rustfmt, clippy
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: json-swift-expected
+          path: ${{ runner.temp }}/swift-fixtures
+
+      - name: Toolchain
+        run: |
+          rustc -vV
+          cargo -V
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Check
+        run: cargo check --workspace --all-targets
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        env:
+          SKYFALL_SWIFT_JSON_FIXTURES: ${{ runner.temp }}/swift-fixtures/json_swift_expected.json
+        run: cargo test --workspace
+
+      - name: Build release
+        run: cargo build --release --workspace
