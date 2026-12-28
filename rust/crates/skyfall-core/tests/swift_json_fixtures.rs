@@ -62,9 +62,7 @@ fn spec_to_value(spec: &JsonValue) -> JsonValue {
         ),
         "number" => JsonValue::Number(match spec.get("bits") {
             Some(bits_value) => {
-                let bits_text = bits_value
-                    .as_str()
-                    .expect("number bits must be a string");
+                let bits_text = bits_value.as_str().expect("number bits must be a string");
                 let bits = u64::from_str_radix(bits_text, 16).expect("number bits must be hex");
                 f64::from_bits(bits)
             }

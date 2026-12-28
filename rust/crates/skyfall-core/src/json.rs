@@ -904,14 +904,8 @@ mod tests {
     #[test]
     fn equality_is_order_sensitive_and_type_exact() {
         assert_ne!(JsonValue::Int(1), JsonValue::Number(1.0));
-        let ordered = obj(vec![
-            ("a", JsonValue::Int(1)),
-            ("b", JsonValue::Int(2)),
-        ]);
-        let reversed = obj(vec![
-            ("b", JsonValue::Int(2)),
-            ("a", JsonValue::Int(1)),
-        ]);
+        let ordered = obj(vec![("a", JsonValue::Int(1)), ("b", JsonValue::Int(2))]);
+        let reversed = obj(vec![("b", JsonValue::Int(2)), ("a", JsonValue::Int(1))]);
         assert_ne!(ordered, reversed);
         assert_ne!(JsonValue::Number(f64::NAN), JsonValue::Number(f64::NAN));
     }
@@ -923,10 +917,7 @@ mod tests {
                 "content",
                 JsonValue::Array(vec![
                     obj(vec![
-                        (
-                            "path",
-                            JsonValue::String("/abs/screen.png".to_string()),
-                        ),
+                        ("path", JsonValue::String("/abs/screen.png".to_string())),
                         ("type", JsonValue::String("image".to_string())),
                     ]),
                     obj(vec![
